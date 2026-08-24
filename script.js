@@ -251,9 +251,35 @@ function computeCTRByWidgetType(data) {
 /* =====================================================
    STEP 9: COMPARISON CHART (Chart.js bar chart)
    Same destroy-before-redraw pattern as the trend chart.
+   This version also draws the % value directly above each 
+   bar, using a small custom plugin (no extra library needed).
    ===================================================== */
 
 let comparisonChartInstance = null;
+
+// A Chart.js "plugin" is just an object with lifecycle hooks. 
+// afterDatasetsDraw runs AFTER Chart.js finishes drawing the bars, 
+// which is exactly when we want to draw our own text on top.
+const dataLabelsPlugin = {
+  id: 'dataLabels',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    chart.data.datasets.forEach((dataset, datasetIndex) => {
+      const meta = chart.getDatasetMeta(datasetIndex);
+      meta.data.forEach((bar, index) => {
+        const value = dataset.data[index];
+        ctx.save();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.font = 'bold 13px Arial';
+        ctx.textAlign = 'center';
+        // bar.x = horizontal center of this bar
+        // bar.y = top of the bar (where the value sits) - draw 8px above it
+        ctx.fillText(value.toFixed(1) + '%', bar.x, bar.y - 8);
+        ctx.restore();
+      });
+    });
+  }
+};
 
 function renderComparisonChart(ctrByWidget) {
   const ctx = document.getElementById("comparison-chart");
@@ -276,12 +302,17 @@ function renderComparisonChart(ctrByWidget) {
       responsive: true,
       plugins: { legend: { display: false } },
       scales: {
-        y: { ticks: { callback: value => value + "%" } }
+        y: {
+          ticks: { callback: value => value + "%" },
+          // adds a little headroom above the tallest bar so the 
+          // label text doesn't get cut off at the top of the chart
+          suggestedMax: Math.max(...ctrByWidget.ctrValues) * 1.15
+        }
       }
-    }
+    },
+    plugins: [dataLabelsPlugin] // attach our custom plugin to this chart only
   });
 }
-
 
 /* =====================================================
    STEP 10: BUILD THE TABLE
