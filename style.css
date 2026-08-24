@@ -1,0 +1,195 @@
+/* =====================================================
+   RESET / BASE SETUP
+   These first rules apply to the WHOLE page. Browsers 
+   have small default styles (margins, fonts) that differ 
+   slightly between browsers - we override them here so 
+   we start from a clean, consistent baseline.
+   ===================================================== */
+
+* {
+  /* The * selector means "apply this to EVERY element on the page." 
+     box-sizing: border-box changes how width/height are calculated: 
+     padding and border get INCLUDED inside the width you set, instead 
+     of adding on top of it. Without this, layouts get confusing fast 
+     because a 200px box with 20px padding actually renders as 240px wide. */
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  /* sans-serif = fallback if Arial isn't available on the user's device */
+  background-color: #f4f5f7;
+  /* light gray page background - makes white cards "pop" visually */
+  color: #1a1a1a;
+  /* default text color, dark gray/black */
+  padding: 24px;
+}
+
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.dashboard-header {
+  margin-bottom: 24px;
+}
+
+.dashboard-header h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.dashboard-header p {
+  font-size: 14px;
+  color: #666;
+  /* lighter gray - de-emphasizes the "last updated" text vs the title */
+}
+
+
+/* =====================================================
+   KPI CARDS
+   This is the important one: CSS GRID.
+   Grid lets us arrange items into rows/columns without 
+   manually positioning anything - the browser does the math.
+   ===================================================== */
+
+.kpi-grid {
+  display: grid;
+  /* turns this container into a grid layout */
+
+  grid-template-columns: repeat(4, 1fr);
+  /* "repeat(4, 1fr)" = make 4 columns, each taking an EQUAL share 
+     (1fr = "1 fraction" of the available space) of the row width. 
+     If you had 4 cards, they'd sit in a neat single row, each 25% wide. */
+
+  gap: 16px;
+  /* space between grid items - replaces having to add margin to 
+     every individual card */
+
+  margin-bottom: 32px;
+}
+
+/* This class will be applied to EACH individual KPI card 
+   (added by JavaScript later) */
+.kpi-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  /* rounded corners - this is literally what makes a plain box 
+     look like a "card" */
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  /* a soft shadow: 0 horizontal offset, 1px down, 3px blur, 
+     very light black (10% opacity). This is what gives the card 
+     a slight "lifted off the page" feel instead of looking flat. */
+}
+
+.kpi-card .kpi-label {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.kpi-card .kpi-value {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+/* Status color classes - JavaScript will add ONE of these three 
+   class names to a KPI value depending on whether the number is 
+   good/okay/bad. This is the "red/yellow/green" status logic idea 
+   from the job description, done with plain CSS classes. */
+.status-good {
+  color: #2e7d32; /* green */
+}
+.status-warning {
+  color: #b8860b; /* amber */
+}
+.status-bad {
+  color: #c62828; /* red */
+}
+
+
+/* =====================================================
+   CHARTS
+   ===================================================== */
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* 2 equal columns this time, so our 2 charts sit side by side */
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.chart-card {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.chart-card h2 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+
+/* =====================================================
+   TABLE
+   ===================================================== */
+
+.table-section {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.table-section h2 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  /* by default, HTML tables have tiny gaps between cell borders. 
+     border-collapse: collapse merges them into single clean lines. */
+  font-size: 14px;
+}
+
+th, td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  /* a thin light line under every row - separates rows without 
+     needing a heavy full grid of borders */
+}
+
+th {
+  background-color: #fafafa;
+  font-weight: bold;
+}
+
+
+/* =====================================================
+   RESPONSIVE: stack things on smaller screens
+   ===================================================== */
+
+@media (max-width: 800px) {
+  /* This rule ONLY applies when the browser width is 800px or less 
+     (like a phone or narrow window). Everything above still applies - 
+     this just OVERRIDES the grid column counts for small screens. */
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+    /* 4 columns becomes 2 columns on smaller screens */
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+    /* 2 side-by-side charts become 1 column (stacked) on small screens */
+  }
+}

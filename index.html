@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<!-- 
+  <!DOCTYPE html> tells the browser "this is a modern HTML5 document."
+  Always the very first line, always exactly this. Not a tag you close.
+-->
+<html lang="en">
+<!-- 
+  <html> wraps the ENTIRE page. Everything you see lives inside this one tag.
+  lang="en" tells browsers/screen readers the page is in English - helps 
+  accessibility tools and search engines, doesn't affect what you see.
+-->
+
+<head>
+  <!-- 
+    <head> holds information ABOUT the page - metadata, page title, links to 
+    CSS files, etc. Nothing inside <head> is visible on the page itself.
+    Think of it as the "settings" section vs <body> which is the "content" section.
+  -->
+
+  <meta charset="UTF-8">
+  <!-- Tells the browser what character encoding to use so text (including 
+       special characters, currency symbols, etc.) displays correctly. 
+       Always include this, always UTF-8. -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- This one line is what makes your page behave on mobile instead of 
+       looking like a tiny zoomed-out desktop site. It tells the browser: 
+       "match the page width to the actual device width, start at normal zoom." -->
+
+  <title>Recommendation Widget Performance Dashboard</title>
+  <!-- This text shows up in the browser TAB, not on the page itself. -->
+
+  <link rel="stylesheet" href="style.css">
+  <!-- This is how we connect our CSS file to this HTML file. 
+       rel="stylesheet" says "this linked file is CSS." 
+       href="style.css" says "look for a file named style.css in the same folder." 
+       Without this line, style.css exists but the browser never loads it. -->
+
+</head>
+
+<body>
+  <!-- 
+    <body> holds everything that's actually VISIBLE on the page - 
+    text, images, charts, tables, all of it goes in here.
+  -->
+
+  <header class="dashboard-header">
+    <!-- 
+      <header> is a "semantic" tag - it means the same thing as a <div>
+      visually, but it tells the browser (and screen readers, and anyone 
+      reading your code later) "this is the header region of the page."
+      Semantic tags = better accessibility + easier-to-read code.
+
+      class="dashboard-header" doesn't do anything by itself. It's just a 
+      LABEL. In our style.css file, we'll write a rule that says 
+      ".dashboard-header { ...styling... }" and CSS will find every element 
+      with that class and apply those styles. One class can be reused on 
+      multiple elements; that's the whole point of classes.
+    -->
+    <h1>Recommendation Widget Performance</h1>
+    <!-- <h1> = main page heading. There should only be ONE <h1> per page - 
+         it's the most important heading, like a book's title. -->
+
+    <p id="last-updated">Last updated: --</p>
+    <!-- <p> = a paragraph of text.
+         id="last-updated" is DIFFERENT from class: an id must be UNIQUE 
+         on the whole page - only one element can ever have this exact id. 
+         We use id here (instead of class) because our JavaScript will later 
+         say "find the ONE element called last-updated and change its text 
+         to today's date." IDs are for "grab this one specific thing." 
+         Classes are for "style this whole group of things the same way." -->
+  </header>
+
+  <!-- 
+    ============================================================
+    KPI CARDS SECTION
+    ============================================================
+    This <section> will hold our 4 summary number cards 
+    (e.g. "Widget CTR: 8.2%"). Notice it's EMPTY right now - no numbers, 
+    no cards. That's intentional. We are NOT going to hardcode numbers 
+    into the HTML. Instead, JavaScript will read our data file, do the 
+    math, and BUILD these cards dynamically and insert them here.
+
+    Why do it this way instead of just typing numbers into HTML?
+    Because a real dashboard's numbers change every time new data comes 
+    in - you never want to manually edit HTML every day. This is exactly 
+    the "refresh on a recurring cycle" idea from the Stelic job description.
+  -->
+  <section class="kpi-grid" id="kpi-grid">
+    <!-- 
+      This element has BOTH a class and an id, which is completely normal:
+      - class="kpi-grid" -> used by CSS to lay these out in a grid
+      - id="kpi-grid" -> used by JavaScript to find this exact spot and 
+        insert the KPI cards into it
+    -->
+    <!-- JavaScript will insert KPI cards here at runtime -->
+  </section>
+
+  <!-- 
+    ============================================================
+    CHARTS SECTION
+    ============================================================
+  -->
+  <section class="charts-grid">
+    <!-- 
+      This section holds two "chart-card" boxes side by side (that side-by-
+      side layout is a CSS decision we'll make next, not an HTML one). 
+      HTML's job here is just to say "these two things exist and are related."
+    -->
+
+    <div class="chart-card">
+      <!-- 
+        We're using a plain <div> here instead of a semantic tag because 
+        "a box containing a chart" doesn't have a more specific semantic 
+        HTML tag - <div> is the generic, no-special-meaning container, 
+        and that's the right choice when nothing more specific fits.
+      -->
+      <h2>Revenue Share from Recommendations (Over Time)</h2>
+      <!-- <h2> = a subheading, one level below <h1>. You can have many 
+           <h2>s on a page (unlike <h1>, which should be unique). -->
+
+      <canvas id="trend-chart"></canvas>
+      <!-- 
+        THIS is the important new tag: <canvas> is a blank drawing surface 
+        built into HTML. On its own it's completely invisible/empty - it's 
+        just a rectangle of "pixels JavaScript is allowed to draw on."
+        Chart.js (the charting library we linked at the bottom of this file) 
+        will find this canvas BY ITS ID ("trend-chart") and draw a line 
+        chart onto it using JavaScript. Right now, with no JS run yet, 
+        this canvas is just an empty invisible box.
+      -->
+    </div>
+
+    <div class="chart-card">
+      <h2>Click-Through Rate by Widget Type</h2>
+      <canvas id="comparison-chart"></canvas>
+      <!-- Same idea, different id, so JS can tell the two canvases apart 
+           and draw a DIFFERENT chart (a bar chart) onto this one. -->
+    </div>
+  </section>
+
+  <!-- 
+    ============================================================
+    TABLE SECTION
+    ============================================================
+  -->
+  <section class="table-section">
+    <h2>Daily Detail</h2>
+
+    <table id="detail-table">
+      <!-- <table> is HTML's built-in tag for rows/columns of data. -->
+
+      <thead>
+        <!-- <thead> = "table head" - holds the COLUMN TITLES row 
+             (like "Date | Category | Revenue"). Kept separate from the 
+             actual data rows so we can style headers differently 
+             (e.g. bold, colored background) and so screen readers know 
+             which row is labels vs. data. -->
+        <tr>
+          <!-- <tr> = "table row." Currently empty - JavaScript will 
+               insert <th> (table header) cells into this row for each 
+               column name. -->
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- <tbody> = "table body" - holds the actual DATA rows. 
+             Also empty right now - JavaScript will loop through our 
+             dataset and insert one <tr> (row) per record, with <td> 
+             (table data) cells inside each row. -->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 
+    ============================================================
+    SCRIPTS - loaded at the BOTTOM of <body>, on purpose
+    ============================================================
+    Why put <script> tags here instead of in <head>?
+    Because the browser reads the page TOP TO BOTTOM. If scripts were in 
+    <head>, they'd try to run BEFORE any of the HTML above (the KPI 
+    section, canvases, table) even exists yet - and any JavaScript that 
+    tries to grab an element like "kpi-grid" would fail because it 
+    doesn't exist in the page yet. Putting scripts at the bottom 
+    guarantees all our HTML has already been built by the time the 
+    JavaScript runs and starts looking for it.
+
+    ORDER MATTERS in these three lines - each one depends on the one 
+    before it being loaded first:
+  -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <!-- 1st: PapaParse - an external library (code someone else wrote) 
+       that knows how to read a CSV file and turn it into usable 
+       JavaScript data. We're loading it from a CDN (a public server 
+       hosting the file) via a URL, instead of downloading and hosting 
+       it ourselves - simpler for a small project like this. -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <!-- 2nd: Chart.js - an external library that knows how to draw charts 
+       onto a <canvas> element. Loaded the same way. -->
+
+  <script src="script.js"></script>
+  <!-- 3rd: OUR code, loaded LAST, on purpose. This file will use 
+       functions from BOTH PapaParse and Chart.js (like Papa.parse(...) 
+       and new Chart(...)), so those libraries must already be loaded 
+       and ready BEFORE our script tries to use them. If we loaded 
+       script.js first, it would crash trying to call functions that 
+       don't exist yet. -->
+
+</body>
+</html>
