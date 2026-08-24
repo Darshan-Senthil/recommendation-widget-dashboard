@@ -38,7 +38,7 @@ date, category, widget_type, pageviews, widget_impressions, widget_clicks, attri
 You can't just double-click `index.html`, since the browser blocks a local page from reading local files directly. Instead:
 
 cd dashboard
-python3 -m http.server 8000
+`python3 -m http.server 8000`
 
 
 Then open `http://localhost:8000` in your browser.
