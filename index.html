@@ -71,6 +71,47 @@
          Classes are for "style this whole group of things the same way." -->
   </header>
 
+    <!-- 
+    ============================================================
+    FILTERS SECTION
+    ============================================================
+    These are plain HTML form controls. On their own they do 
+    NOTHING - selecting a dropdown option doesn't change anything 
+    yet. JavaScript will "listen" for changes on these elements 
+    and re-run our render functions with a filtered subset of data.
+  -->
+  <section class="filters-bar">
+    <div class="filter-group">
+      <label for="category-filter">Category</label>
+      <select id="category-filter">
+        <option value="all">All Categories</option>
+        <!-- more <option> elements get added here by JS, since we 
+             don't want to hardcode category names twice (once in 
+             our data, once in HTML) - JS will read the unique 
+             categories straight from the dataset -->
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="widget-filter">Widget Type</label>
+      <select id="widget-filter">
+        <option value="all">All Widget Types</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="start-date">Start Date</label>
+      <input type="date" id="start-date">
+    </div>
+
+    <div class="filter-group">
+      <label for="end-date">End Date</label>
+      <input type="date" id="end-date">
+    </div>
+
+    <button id="reset-filters">Reset Filters</button>
+  </section>
+
   <!-- 
     ============================================================
     KPI CARDS SECTION

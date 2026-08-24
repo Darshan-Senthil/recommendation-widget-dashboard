@@ -193,3 +193,65 @@ th {
     /* 2 side-by-side charts become 1 column (stacked) on small screens */
   }
 }
+
+/* =====================================================
+   FILTERS BAR
+   ===================================================== */
+
+.filters-bar {
+  display: flex;
+  /* flexbox: simpler than grid when you just want items in 
+     a single row that wraps naturally - good fit here since 
+     we don't need a strict column count like the KPI cards */
+  flex-wrap: wrap;
+  /* if the screen is too narrow to fit all filters in one row, 
+     wrap extra ones onto a new line instead of squishing them */
+  gap: 16px;
+  align-items: flex-end;
+  /* aligns items to the bottom - makes dropdowns and the button 
+     line up neatly even though labels add extra height above them */
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  /* stacks the label ABOVE the input, instead of side by side */
+  gap: 4px;
+}
+
+.filter-group label {
+  font-size: 12px;
+  color: #666;
+  font-weight: bold;
+}
+
+.filter-group select,
+.filter-group input {
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  min-width: 160px;
+}
+
+#reset-filters {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2e6ff2;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  /* cursor: pointer shows a hand icon on hover - a small but 
+     important signal that this is clickable */
+}
+
+#reset-filters:hover {
+  background-color: #1e56cc;
+  /* slightly darker blue on hover - gives the button feedback */
+}
